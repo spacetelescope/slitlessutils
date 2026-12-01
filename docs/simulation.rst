@@ -15,30 +15,30 @@ The current implementation will *only* simulate the signal from the sources, but
 #. Tabulate each WFSS image with the :doc:`tabulation module <tabulation>`
 #. For each WFSS image:
 
-  a. Initialize noiseless science as all zero: :math:`\tilde{S}_{x,y}=0` for all WFSS image pixels :math:`(x,y)`.
-  b. For each detector in the WFSS file:
+   a. Initialize noiseless science as all zero: :math:`\tilde{S}_{x,y}=0` for all WFSS image pixels :math:`(x,y)`.
+   b. For each detector in the WFSS file:
 
-    * For each source in the source collection:
+      * For each source in the source collection:
 
-      * For each :term:`direct imaging` pixel :math:`(x_d,y_d)` in the source:
+        * For each :term:`direct imaging` pixel :math:`(x_d,y_d)` in the source:
 
-        * load the PDT from the :class:`~slitlessutils.tables.PDTFile()`
-        * append to a list
+          * load the PDT from the :class:`~slitlessutils.tables.PDTFile()`
+          * append to a list
 
-      * multiply the fractional pixel :math:`a_{(x_d,y_d)\rightarrow(x,y)}` area between the direct and WFSS image (and tabulated in the PDTs), :doc:`wavelength-dependent flat-field <calib>` :math:`F_{x,y}(\lambda)`, :doc:`sensitivity curve <calib>` :math:`T(\lambda)`, :term:`pixel-area map` :math:`P_{x,y}` (:ref:`see more below <pam>`), and the source spectrum :math:`f_{x_d,y_d}(\lambda)` associated with this direct-image pixel:
+        * multiply the fractional pixel :math:`a_{(x_d,y_d)\rightarrow(x,y)}` area between the direct and WFSS image (and tabulated in the PDTs), :doc:`wavelength-dependent flat-field <calib>` :math:`F_{x,y}(\lambda)`, :doc:`sensitivity curve <calib>` :math:`T(\lambda)`, :term:`pixel-area map` :math:`P_{x,y}` (:ref:`see more below <pam>`), and the source spectrum :math:`f_{x_d,y_d}(\lambda)` associated with this direct-image pixel:
 
-      .. math::
+          .. math::
 
-        s_{x,y,l} = a_{(x_d,y_d)\rightarrow(x,y)}\,\frac{I_{x_d,y_d}}{\sum\limits_{\mathbb{S}_i} I_{x_d,y_d}}\,F_{x,y}(\lambda)\,T(\lambda)\,f_{x_d,y_d}(\lambda)\, P_{x,y}\,\delta\lambda
+            s_{x,y,l} = a_{(x_d,y_d)\rightarrow(x,y)}\,\frac{I_{x_d,y_d}}{\sum\limits_{\mathbb{S}_i} I_{x_d,y_d}}\,F_{x,y}(\lambda)\,T(\lambda)\,f_{x_d,y_d}(\lambda)\, P_{x,y}\,\delta\lambda
 
-      where :math:`I_{x_d,y_d}` is the direct-image brightness, :math:`\mathbb{S}_i` is the collection of direct-imaging pixels associated with this source (see :doc:`source description <sources>`), and :math:`\delta\lambda` is the tabulation bandwidth.
+          where :math:`I_{x_d,y_d}` is the direct-image brightness, :math:`\mathbb{S}_i` is the collection of direct-imaging pixels associated with this source (see :doc:`source description <sources>`), and :math:`\delta\lambda` is the tabulation bandwidth.
 
-      * :term:`decimate<decimation>` the list of PDTs over the wavelength index (:math:`l`)
-      * sum this decimated list into the noiseless science image:
+        * :term:`decimate<decimation>` the list of PDTs over the wavelength index (:math:`l`)
+        * sum this decimated list into the noiseless science image:
 
-      .. math::
+          .. math::
 
-        \tilde{S}_{x,y} \rightarrow \tilde{S}_{x,y} + s_{x,y}
+            \tilde{S}_{x,y} \rightarrow \tilde{S}_{x,y} + s_{x,y}
 
 To add noise to this noiseless image, ``slitlessutils`` requires two additional user-specified parameters :numref:`usertab`, which must be set when loading the `~slitlessutils.wfss.WFSSCollection()`.  See the discussion for the :doc:`WFSS data <wfss>` for more details.
 

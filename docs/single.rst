@@ -25,33 +25,33 @@ The single-orient extraction is essentially the optimal spectroscopy algorithm p
 
 * For each WFSS image in the :doc:`WFSS Collection <wfss>`:
 
-	* For each source in the :doc:`Source Collection <sources>`:
+  * For each source in the :doc:`Source Collection <sources>`:
 
-		#. load the PDTs for each :term:`direct imaging` pixel in the source
-		#. :term:`decimate<decimation>` the PDTs over the unique combinations of WFSS pixel and wavelength.
-		#. For each unique :math:`x`-coordinate:
+    #. load the PDTs for each :term:`direct imaging` pixel in the source
+    #. :term:`decimate<decimation>` the PDTs over the unique combinations of WFSS pixel and wavelength.
+    #. For each unique :math:`x`-coordinate:
 
-			- compute average wavelength (weighted by the forward-model profile) for this vertical slice; now :math:`x\rightarrow \lambda`
-			- divide each :math:`y`-pixel in the WFSS image by their :doc:`flat-field <calib>`, :doc:`sensitivity curve <calib>`, :doc:`pixel-area map <simulation>`, ``fluxscale`` (see the :doc:`configuration object <configure>`), and the instantaneous dispersion for this average wavelength
-			- compute the `Horne 1986 <https://ui.adsabs.harvard.edu/abs/1986PASP...98..609H/abstract>`_ optimal parameters:
+       * compute average wavelength (weighted by the forward-model profile) for this vertical slice; now :math:`x\rightarrow \lambda`
+       * divide each :math:`y`-pixel in the WFSS image by their :doc:`flat-field <calib>`, :doc:`sensitivity curve <calib>`, :doc:`pixel-area map <simulation>`, ``fluxscale`` (see the :doc:`configuration object <configure>`), and the instantaneous dispersion for this average wavelength
+       * compute the `Horne 1986 <https://ui.adsabs.harvard.edu/abs/1986PASP...98..609H/abstract>`_ optimal parameters:
 
-			.. math::
+         .. math::
 
-				\begin{aligned}
-					f_{\lambda,i} &=& \frac{\sum_y P_{x,y}S_{x,y}/U_{x,y}^2}{\sum_y P_{x,y}^2/U_{x,y}^2}\\
-					u_{\lambda,i} &=& \sqrt{\frac{\sum_y P_{x,y}}{\sum_y P_{x,y}^2/U_{x,y}^2}}\\
-					c_{\lambda,i} &=& \frac{\sum_y P_{x,y}C_{x,y}/U_{x,y}^2}{\sum_y P_{x,y}^2/U_{x,y}^2}
-				\end{aligned}
+            \begin{aligned}
+               f_{\lambda,i} &=& \frac{\sum_y P_{x,y}S_{x,y}/U_{x,y}^2}{\sum_y P_{x,y}^2/U_{x,y}^2}\\
+               u_{\lambda,i} &=& \sqrt{\frac{\sum_y P_{x,y}}{\sum_y P_{x,y}^2/U_{x,y}^2}}\\
+               c_{\lambda,i} &=& \frac{\sum_y P_{x,y}C_{x,y}/U_{x,y}^2}{\sum_y P_{x,y}^2/U_{x,y}^2}
+            \end{aligned}
 
-			where :math:`f_{\lambda,i}`, :math:`u_{\lambda,i}`, and :math:`c_{\lambda,i}` are the optimal flux, uncertainty, and contamination, respectively for the :math:`i^\mathrm{th}` WFSS image.  Additionally, :math:`S_{x,y}`, :math:`U_{x,y}`, :math:`P_{x,y}`, and :math:`C_{x,y}` are the science, uncertainty, cross-dispersion profile, and contamination images (more on this below in :ref:`Contamination Model <contmodel>`), respectively.  ``Slitlessutils`` offers three choices for the cross-dispersion profile :math:`P_{x,y}`:
+         where :math:`f_{\lambda,i}`, :math:`u_{\lambda,i}`, and :math:`c_{\lambda,i}` are the optimal flux, uncertainty, and contamination, respectively for the :math:`i^\mathrm{th}` WFSS image.  Additionally, :math:`S_{x,y}`, :math:`U_{x,y}`, :math:`P_{x,y}`, and :math:`C_{x,y}` are the science, uncertainty, cross-dispersion profile, and contamination images (more on this below in :ref:`Contamination Model <contmodel>`), respectively.  ``Slitlessutils`` offers three choices for the cross-dispersion profile :math:`P_{x,y}`:
 
-				* **uniform** This does no profile weighting and instead just sums the pixels within the aperture.  This is effectively the box-extraction in `hstaxe <https://hstaxe.readthedocs.io/en/latest/>`_
-				* **forward** This uses the forward model to establish the cross dispersion weights.
-				* **data** This uses the science image, masked for the :term:`DQA <data-quality array>` as the weights.  This is effectively the `Horne 1986 <https://ui.adsabs.harvard.edu/abs/1986PASP...98..609H/abstract>`_ algorithm.
+         * **uniform** This does no profile weighting and instead just sums the pixels within the aperture.  This is effectively the box-extraction in `hstaxe <https://hstaxe.readthedocs.io/en/latest/>`_
+         * **forward** This uses the forward model to establish the cross dispersion weights.
+         * **data** This uses the science image, masked for the :term:`DQA <data-quality array>` as the weights.  This is effectively the `Horne 1986 <https://ui.adsabs.harvard.edu/abs/1986PASP...98..609H/abstract>`_ algorithm.
 
-			these can be selected by the keyword argument: ``profile``.  The default behavior is ``profile='data'``.
+         these can be selected by the keyword argument: ``profile``.  The default behavior is ``profile='data'``.
 
-			- record these values in a temporary data structure used to combine the spectra from different WFSS images
+       * record these values in a temporary data structure used to combine the spectra from different WFSS images
 
 
 This produces a single spectrum for each source for each WFSS image, and these spectra are combined in the next section.  The two key differences between this and the `Horne 1986 <https://ui.adsabs.harvard.edu/abs/1986PASP...98..609H/abstract>`_ algorithm are (1) there is no iterative reassessment of either the profile (:math:`P_{x,y}`), the cosmic ray mask, or the pixel variances; and (2) the science image is not smoothed in the dispersion direction.
@@ -86,19 +86,19 @@ The results from the :ref:`Extraction <extsec>` module are combined into a singl
 
 * For each source in the :doc:`Source Collection <sources>`:
 
-	* bin the wavelengths according to the extraction wavelengths
-	* initialize the weights as the inverse of the square of the uncertainties: :math:`w=1/u^2`.
-	* Compute the number of non-zero weights for each wavelength :math:`n_{\lambda}`, and the weighted moments of the photometric data:
+  * bin the wavelengths according to the extraction wavelengths
+  * initialize the weights as the inverse of the square of the uncertainties: :math:`w=1/u^2`.
+  * Compute the number of non-zero weights for each wavelength :math:`n_{\lambda}`, and the weighted moments of the photometric data:
 
-	.. math::
+    .. math::
 
-		f_{\lambda} &=& \frac{\sum_i f_{\lambda,i}\,w_{\lambda,i}}{\sum_i w_{\lambda,i}}\\
-		u_{\lambda} &=& \frac{1}{\sqrt{\sum_i w_{\lambda,i}}}\\
-		c_{\lambda} &=& \frac{\sum_i c_{\lambda,i}\,w_{\lambda,i}}{\sum_i w_{\lambda,i}}
+       f_{\lambda} &=& \frac{\sum_i f_{\lambda,i}\,w_{\lambda,i}}{\sum_i w_{\lambda,i}}\\
+       u_{\lambda} &=& \frac{1}{\sqrt{\sum_i w_{\lambda,i}}}\\
+       c_{\lambda} &=& \frac{\sum_i c_{\lambda,i}\,w_{\lambda,i}}{\sum_i w_{\lambda,i}}
 
-	where :math:`f_{\lambda}`, :math:`u_{\lambda}`, and :math:`c_{\lambda}` are the averaged spectrum, uncertainty, and contamination model that ``slitlessutils`` reports for this source
+    where :math:`f_{\lambda}`, :math:`u_{\lambda}`, and :math:`c_{\lambda}` are the averaged spectrum, uncertainty, and contamination model that ``slitlessutils`` reports for this source
 
-	* Output the table of :math:`\lambda`, :math:`f_{\lambda}`, :math:`u_{\lambda}`, and :math:`c_{\lambda}`, and :math:`n_{\lambda}` into an output fits file, whose suffix will be ``x1d.fits``.
+  * Output the table of :math:`\lambda`, :math:`f_{\lambda}`, :math:`u_{\lambda}`, and :math:`c_{\lambda}`, and :math:`n_{\lambda}` into an output fits file, whose suffix will be ``x1d.fits``.
 
 
 .. important::

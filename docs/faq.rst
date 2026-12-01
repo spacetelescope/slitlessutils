@@ -23,7 +23,7 @@ This is coming from `pysiaf <https://github.com/spacetelescope/pysiaf>`_ and ind
 RuntimeError related to ``freeze_support()``
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Specifically, the error is:
+Specifically, the error is::
 
     RuntimeError:
     An attempt has been made to start a new process before the
