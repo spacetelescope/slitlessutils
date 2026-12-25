@@ -10,6 +10,11 @@ New Features
 Bug Fixes
 ^^^^^^^^^
 
+- Fixed a crash with NumPy 2.1 or later when checking a single pixel
+  against a polygon or image pick-off mirror, which affected all NIRISS
+  configurations, and applied ``POMTHRESH`` for image pick-off mirrors.
+  [#175]
+
 API Changes
 ^^^^^^^^^^^
 

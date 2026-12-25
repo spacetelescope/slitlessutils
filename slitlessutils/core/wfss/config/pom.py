@@ -241,7 +241,7 @@ class PolygonPOM(RangePOM):
 
         p = np.zeros_like(x, dtype=bool)
 
-        g = np.where(super().__call__(x, y))[0]
+        g = np.where(np.atleast_1d(super().__call__(x, y)))[0]
         if len(g) > 0:
 
             dx1 = self.px1 - x[g, np.newaxis]
@@ -332,13 +332,13 @@ class ImagePOM(RangePOM):
 
         p = np.zeros_like(x, dtype=float)
 
-        g = np.where(super().__call__(x, y))[0]
+        g = np.where(np.atleast_1d(super().__call__(x, y)))[0]
 
         if len(g) > 0:
             p[g] = self.data[y[g].astype(int), x[g].astype(int)]
 
         if self.threshold:
-            p >= self.threshold
+            p = p >= self.threshold
 
         return p
 
