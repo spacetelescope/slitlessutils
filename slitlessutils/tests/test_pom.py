@@ -7,7 +7,6 @@ from astropy.io import fits
 from slitlessutils.core.wfss.config.instrumentconfig import InstrumentConfig
 from slitlessutils.core.wfss.config.pom import ImagePOM, PolygonPOM, load_pom
 
-
 # Only the inner pixels count, because the range limits are exclusive
 IMAGE = np.array([[0.0, 0.0, 0.0, 0.0, 0.0],
                   [0.0, 0.1, 0.4, 0.9, 0.0],
